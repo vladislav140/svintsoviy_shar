@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CredoAI — Автоматический скоринг</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: radial-gradient(circle at 20% 30%, #e9eff7 0%, #dce3f0 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+            margin: 0;
+        }
+
+        .main-card {
+            width: 100%;
+            max-width: 780px;
+            background: rgba(255,255,255,0.75);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            background: linear-gradient(135deg, rgba(255,255,255,0.88) 0%, rgba(250,251,255,0.8) 100%);
+            border-radius: 2.8rem;
+            box-shadow: 0 30px 55px -15px rgba(0,20,50,0.3), inset 0 1px 1px rgba(255,255,255,0.9);
+            padding: 2.5rem 2.5rem 2rem;
+            border: 1px solid rgba(255,255,255,0.7);
+            margin-bottom: 1.5rem;
+            transition: all 0.2s ease;
+        }
+
+        h1 {
+            font-size: 2.8rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            background: linear-gradient(135deg, #0b2b5e, #1f4f8a);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+        }
+
+        h1::after {
+            content: "";
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            background: #2dd4bf;
+            border-radius: 50%;
+            margin-left: 0.3rem;
+            box-shadow: 0 0 12px #2dd4bf;
+            animation: pulse 1.8s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 0.7; transform: scale(0.95); }
+            50% { opacity: 1; transform: scale(1.25); box-shadow: 0 0 18px #2dd4bf; }
+            100% { opacity: 0.7; transform: scale(0.95); }
+        }
+
+        .description {
+            color: #25344a;
+            font-size: 1rem;
+            line-height: 1.6;
+            margin-bottom: 2.2rem;
+            font-weight: 400;
+            border-left: 4px solid #2dd4bf;
+            padding-left: 1.2rem;
+            background: rgba(45,212,191,0.06);
+            border-radius: 0 12px 12px 0;
+        }
+
+        form {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem 1.8rem;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .form-group.full-width {
+            grid-column: span 2;
+        }
+
+        label {
+            font-weight: 600;
+            font-size: 0.85rem;
+            letter-spacing: 0.3px;
+            color: #1e2b45;
+            text-transform: uppercase;
+        }
+
+        input, select {
+            background: rgba(255,255,255,0.8);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(10, 35, 70, 0.12);
+            border-radius: 1.2rem;
+            padding: 0.9rem 1.2rem;
+            font-size: 0.95rem;
+            font-family: 'Inter', sans-serif;
+            font-weight: 500;
+            color: #0c1b33;
+            background: #ffffff;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.02);
+            transition: all 0.2s ease;
+            outline: none;
+        }
+
+        input:focus, select:focus {
+            border-color: #2dd4bf;
+            box-shadow: 0 0 0 3px rgba(45,212,191,0.25);
+            background: #ffffff;
+        }
+
+        select {
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%231f4f8a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 1.2rem center;
+            background-size: 1.2rem;
+            padding-right: 2.8rem;
+        }
+
+        .btn {
+            grid-column: span 2;
+            background: linear-gradient(115deg, #0b2b5e 0%, #153e6b 100%);
+            border: none;
+            border-radius: 1.4rem;
+            padding: 1rem 2rem;
+            font-weight: 700;
+            font-size: 1.1rem;
+            letter-spacing: 0.4px;
+            color: white;
+            cursor: pointer;
+            transition: all 0.25s;
+            box-shadow: 0 8px 18px -6px rgba(11,43,94,0.5);
+            margin-top: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .btn:hover {
+            background: linear-gradient(115deg, #123a6b, #1d4e7c);
+            box-shadow: 0 12px 22px -8px rgba(11,43,94,0.7);
+            transform: translateY(-1px);
+        }
+
+        .btn:disabled {
+            opacity: 0.65;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: 0 4px 10px -4px rgba(11,43,94,0.3);
+        }
+
+        .result-section {
+            margin-top: 2.2rem;
+            padding: 1.4rem 1.8rem;
+            background: rgba(255,255,255,0.7);
+            backdrop-filter: blur(12px);
+            border-radius: 1.8rem;
+            background: linear-gradient(105deg, #f8fcff, #f2f6fe);
+            box-shadow: inset 0 1px 4px rgba(0,0,0,0.02), 0 6px 16px rgba(0,20,40,0.08);
+            border: 1px solid rgba(255,255,255,0.8);
+            transition: all 0.3s ease;
+        }
+
+        .subtitle {
+            font-weight: 600;
+            font-size: 1.3rem;
+            color: #0b2b5e;
+            margin-bottom: 0.8rem;
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+        }
+
+        .verdict {
+            font-size: 1.7rem;
+            font-weight: 700;
+            margin: 0.4rem 0 0.6rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .approved {
+            color: #0f6e4a;
+        }
+
+        .rejected {
+            color: #b22234;
+        }
+
+        .explanation {
+            color: #2e3b4e;
+            font-size: 0.95rem;
+            line-height: 1.5;
+            background: rgba(10,25,45,0.03);
+            padding: 0.7rem 1rem;
+            border-radius: 1rem;
+        }
+
+        .error-message {
+            color: #b91c1c;
+            background: rgba(185,28,28,0.08);
+            border-radius: 0.9rem;
+            padding: 0.6rem 1rem;
+            margin-top: 0.8rem;
+            font-size: 0.9rem;
+        }
+
+        .loading-spinner {
+            display: inline-block;
+            width: 18px;
+            height: 18px;
+            border: 2px solid rgba(255,255,255,0.4);
+            border-top: 2px solid white;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        footer {
+            text-align: center;
+            color: #3a4b61;
+            font-size: 0.8rem;
+            font-weight: 500;
+            letter-spacing: 0.2px;
+            opacity: 0.8;
+        }
+
+        @media (max-width: 600px) {
+            .main-card {
+                padding: 1.8rem;
+            }
+            form {
+                grid-template-columns: 1fr;
+            }
+            .btn, .form-group.full-width {
+                grid-column: span 1;
+            }
+            h1 {
+                font-size: 2.2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="main-card">
+        <h1>CredoAI</h1>
+        <div class="description">
+            Сервис позволяет автоматизировать процесс скоринга: пользователь вводит свои финансовые данные, после чего алгоритм за доли секунды анализирует показатели, рассчитывает уровень риска и выдаёт точный вердикт («одобрено» или «отказано») с понятным объяснением причины решения. Проект снижает время ожидания проверки с нескольких дней до секунд и исключает ошибки, связанные с человеческим фактором.
+        </div>
+
+        <form id="scoringForm">
+            <div class="form-group">
+                <label for="age">Возраст</label>
+                <input type="number" id="age" name="age" placeholder="Например, 34" min="18" max="99" required>
+            </div>
+
+            <div class="form-group">
+                <label for="gender">Гендер</label>
+                <select id="gender" name="gender" required>
+                    <option value="" disabled selected>Выберите</option>
+                    <option value="male">Мужской</option>
+                    <option value="female">Женский</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="income">Доход (₽ в месяц)</label>
+                <input type="number" id="income" name="income" placeholder="85000" min="0" required>
+            </div>
+
+            <div class="form-group">
+                <label for="education">Образование</label>
+                <select id="education" name="education" required>
+                    <option value="" disabled selected>Выберите уровень</option>
+                    <option value="bachelor">Степень бакалавра</option>
+                    <option value="master">Степень магистра</option>
+                    <option value="phd">Докторская</option>
+                    <option value="highschool">Аттестат среднего образования</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="marital">Семейное положение</label>
+                <select id="marital" name="marital" required>
+                    <option value="" disabled selected>Не выбрано</option>
+                    <option value="married">Женатый/Замужем</option>
+                    <option value="single">Холостяк/Незамужем</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="children">Количество детей</label>
+                <select id="children" name="children" required>
+                    <option value="" disabled selected>Укажите</option>
+                    <option value="1">1</option>
+                    <option value="2">2</option>
+                    <option value="3">3</option>
+                    <option value="3plus">3 и больше</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="housing">Жильё</label>
+                <select id="housing" name="housing" required>
+                    <option value="" disabled selected>Тип жилья</option>
+                    <option value="own">Собственное</option>
+                    <option value="rent">Арендованное</option>
+                </select>
+            </div>
+
+            <button type="submit" class="btn" id="submitBtn">
+                <span>⚡</span> Проанализировать за секунду
+            </button>
+        </form>
+
+        <div class="result-section" id="resultBlock">
+            <div class="subtitle">
+                <span>📊</span> Кредитный рейтинг:
+            </div>
+            <div id="verdictDisplay" class="verdict">—</div>
+            <div id="explanationDisplay" class="explanation">Ожидание заполнения данных...</div>
+        </div>
+    </div>
+
+    <footer>
+        © 2026 CredoAI — Точный скоринг без человеческого фактора
+    </footer>
+
+    <script>
+        document.getElementById('scoringForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const submitBtn = document.getElementById('submitBtn');
+            const verdictEl = document.getElementById('verdictDisplay');
+            const explanationEl = document.getElementById('explanationDisplay');
+            const resultBlock = document.getElementById('resultBlock');
+
+            const oldError = document.querySelector('.error-message');
+            if (oldError) oldError.remove();
+
+            const age = parseInt(document.getElementById('age').value, 10);
+            const gender = document.getElementById('gender').value;
+            const income = parseInt(document.getElementById('income').value, 10);
+            const education = document.getElementById('education').value;
+            const maritalStatus = document.getElementById('marital').value;
+            const childrenValue = document.getElementById('children').value;
+            const homeOwnership = document.getElementById('housing').value;
+
+            let numberOfChildren;
+            if (childrenValue === '3plus') {
+                numberOfChildren = 3;
+            } else {
+                numberOfChildren = parseInt(childrenValue, 10);
+            }
+
+            const payload = {
+                age: age,
+                gender: gender,
+                income: income,
+                education: education,
+                marital_status: maritalStatus,
+                number_of_children: numberOfChildren,
+                home_ownership: homeOwnership
+            };
+
+            const originalBtnText = submitBtn.innerHTML;
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<span class="loading-spinner"></span> Анализируем...';
+
+            verdictEl.textContent = '⏳';
+            verdictEl.className = 'verdict';
+            explanationEl.textContent = 'Алгоритм обрабатывает данные...';
+
+            try {
+                const response = await fetch('http://127.0.0.1:8000/api/calc', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                if (!response.ok) {
+                    const errorData = await response.json().catch(() => null);
+                    throw new Error(errorData?.detail || `Ошибка сервера: ${response.status}`);
+                }
+
+                const data = await response.json();
+
+                const verdict = data.verdict || data.decision || data.status;
+                const explanation = data.explanation || data.reason || data.message || 'Решение принято.';
+
+                if (verdict && (verdict.toLowerCase().includes('approved') || verdict.toLowerCase().includes('одобрено'))) {
+                    verdictEl.textContent = '✅ Одобрено';
+                    verdictEl.className = 'verdict approved';
+                } else if (verdict && (verdict.toLowerCase().includes('rejected') || verdict.toLowerCase().includes('отказано'))) {
+                    verdictEl.textContent = '❌ Отказано';
+                    verdictEl.className = 'verdict rejected';
+                } else {
+                    verdictEl.textContent = verdict || 'Результат получен';
+                    verdictEl.className = 'verdict';
+                }
+
+                explanationEl.textContent = explanation;
+
+                verdictEl.style.opacity = '0';
+                explanationEl.style.opacity = '0';
+                setTimeout(() => {
+                    verdictEl.style.transition = 'opacity 0.2s';
+                    explanationEl.style.transition = 'opacity 0.2s';
+                    verdictEl.style.opacity = '1';
+                    explanationEl.style.opacity = '1';
+                }, 10);
+
+            } catch (error) {
+                console.error('Ошибка:', error);
+                verdictEl.textContent = '⚠️ Ошибка';
+                verdictEl.className = 'verdict rejected';
+                explanationEl.textContent = 'Не удалось выполнить анализ. Проверьте подключение к серверу.';
+
+                const errorDiv = document.createElement('div');
+                errorDiv.className = 'error-message';
+                errorDiv.textContent = `Причина: ${error.message}`;
+                resultBlock.appendChild(errorDiv);
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = originalBtnText;
+            }
+        });
+    </script>
+</body>
+</html>
