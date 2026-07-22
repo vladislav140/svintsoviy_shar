@@ -17,14 +17,10 @@
 
 ```text
 CredoAI/
-├── backend/               
-│   ├── app/               
-│   ├── models/            
-│   └── main.py            
-├── frontend/              
-│   ├── css/               
-│   ├── js/                
-│   └── index.html         
-├── data/                  
-├── requirements.txt       
+├── credo_ai               
+│   ├── templates/          
+│   ├── credit_model.pkl
+│   ├── credit_model.py
+│   ├── credit_scaler.pkl
+│   └── main.py               
 └── README.md              
